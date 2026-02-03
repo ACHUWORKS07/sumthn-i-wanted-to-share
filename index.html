@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Journey</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ffd1e8, #dbeafe);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Poppins', sans-serif;
+  overflow: hidden;
+  transition: background 0.6s ease;
+}
+
+/* floating visuals */
+.float {
+  position: absolute;
+  opacity: 0.3;
+  animation: rise 14s linear infinite;
+}
+
+@keyframes rise {
+  from { transform: translateY(120vh); opacity: 0.5; }
+  to { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* music + mode */
+.music, .mode-toggle {
+  position: fixed;
+  right: 15px;
+  width: 46px;
+  height: 46px;
+  background: rgba(255,255,255,0.85);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 18px;
+}
+
+.music { top: 15px; }
+.mode-toggle { top: 70px; }
+
+/* card */
+.card {
+  max-width: 620px;
+  padding: 48px;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(18px);
+  border-radius: 36px;
+  text-align: center;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.18);
+  animation: fadeInUp 1.2s ease forwards;
+  transition: background 0.6s ease, color 0.6s ease;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  margin-bottom: 10px;
+}
+
+p {
+  font-size: 17px;
+  line-height: 1.9;
+  min-height: 130px;
+}
+
+/* blinking cursor */
+#text::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* buttons */
+.continue-btn, .choice-btn {
+  margin-top: 32px;
+  padding: 12px 30px;
+  border-radius: 28px;
+  border: none;
+  background: #ff7aa2;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.continue-btn:hover,
+.choice-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(255,122,162,0.35);
+}
+
+/* heart */
+.heart-btn {
+  width: 80px;
+  height: 80px;
+  background: #ff6f9f;
+  position: relative;
+  transform: rotate(-45deg);
+  margin: 36px auto 0;
+  cursor: pointer;
+  animation: pulse 2s infinite;
+  box-shadow: 0 0 20px rgba(255,111,159,0.35);
+}
+
+.heart-btn::before,
+.heart-btn::after {
+  content: "";
+  width: 80px;
+  height: 80px;
+  background: #ff6f9f;
+  border-radius: 50%;
+  position: absolute;
+}
+
+.heart-btn::before { top: -40px; left: 0; }
+.heart-btn::after { left: 40px; top: 0; }
+
+@keyframes pulse {
+  0% { transform: scale(1) rotate(-45deg); }
+  50% { transform: scale(1.08) rotate(-45deg); }
+  100% { transform: scale(1) rotate(-45deg); }
+}
+
+.signature {
+  margin-top: 18px;
+  font-size: 14px;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+input, textarea {
+  width: 100%;
+  border-radius: 16px;
+  padding: 12px;
+  border: none;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  margin-top: 16px;
+  resize: none;
+}
+
+/* dark mode */
+body.dark {
+  background: linear-gradient(135deg, #1f2933, #0f172a);
+}
+
+body.dark .card {
+  background: rgba(20,20,30,0.85);
+  color: #e5e7eb;
+}
+
+body.dark p,
+body.dark h1 {
+  color: #e5e7eb;
+}
+
+body.dark .music,
+body.dark .mode-toggle {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+body.dark input,
+body.dark textarea {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+/* final question reveal */
+.final-question {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: revealSoft 0.9s ease forwards;
+  animation-delay: 0.6s;
+}
+
+@keyframes revealSoft {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.valentine-text {
+  margin-top: 22px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* 💭 thought bubbles */
+.thought-bubble {
+  position: fixed;
+  max-width: 220px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 18px;
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  opacity: 0;
+  transform: translateY(10px);
+  animation: bubbleIn 0.6s ease forwards, bubbleOut 0.6s ease forwards 3.5s;
+  z-index: 9;
+}
+
+body.dark .thought-bubble {
+  background: rgba(30,30,40,0.9);
+  color: #e5e7eb;
+}
+
+@keyframes bubbleIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bubbleOut {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="music" onclick="toggleMusic()">💗</div>
+<div class="mode-toggle" onclick="toggleMode()">🌙</div>
+
+<audio id="bgm" loop preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9e01b4c7b7.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card">
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <div id="action"></div>
+</div>
+
+<script>
+/* floating visuals */
+setInterval(() => {
+  const el = document.createElement("div");
+  el.className = "float";
+  el.innerHTML = Math.random() > 0.5 ? "❤" : "✨";
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.fontSize = 14 + Math.random() * 18 + "px";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 14000);
+}, 1000);
+
+/* music */
+const bgm = document.getElementById("bgm");
+bgm.volume = 0.25;
+let musicStarted = false;
+
+function startMusic() {
+  if (!musicStarted) {
+    bgm.play().catch(() => {});
+    musicStarted = true;
+  }
+}
+
+function toggleMusic() {
+  startMusic();
+  if (bgm.paused) bgm.play();
+  else bgm.pause();
+}
+
+/* dark mode */
+function toggleMode() {
+  document.body.classList.toggle("dark");
+  document.querySelector(".mode-toggle").textContent =
+    document.body.classList.contains("dark") ? "☀️" : "🌙";
+}
+
+/* 💭 thought bubbles logic */
+const bubbles = [
+  "I rewrote this a lot.",
+  "☺️",
+  "I wasn’t sure how to say this.",
+  "Still a bit nervous."
+];
+
+let bubbleCount = 0;
+
+function showThoughtBubble() {
+  if (bubbleCount >= 3) return;
+  bubbleCount++;
+
+  const bubble = document.createElement("div");
+  bubble.className = "thought-bubble";
+  bubble.textContent = bubbles[Math.floor(Math.random() * bubbles.length)];
+
+  bubble.style.left = (50 + Math.random() * 20 - 10) + "vw";
+  bubble.style.top = (50 + Math.random() * 20 - 10) + "vh";
+
+  document.body.appendChild(bubble);
+  setTimeout(() => bubble.remove(), 4200);
+}
+
+setTimeout(showThoughtBubble, 9000);
+setTimeout(showThoughtBubble, 17000);
+setTimeout(showThoughtBubble, 26000);
+
+/* story */
+const steps = [
+ "Hey… I’m really glad you opened this.",
+  "I didn’t want to rush this or catch you off guard.",
+  "Just a small moment I wanted to share with you.",
+  "So let’s slow things down for a second.",
+  "Just telling u something honest I’ve been holding onto.",
+  "Some people enter our lives unexpectedly...",
+  "And without realizing it, they start to mean more.",
+  "And...u became one of those people in my life.",
+  "Not because of one single moment...",
+  "But because of the every small moments that followed..",
+  "Talking to you feels natural and comforting.",
+  "So before I say anything else..—",
+  "Tap the heart when you’re ready 💗",
+  "I don’t know when it happened, but somewhere between the normal conversations and the small moments, you started to matter to me in a way I can’t ignore. Being around you feels easy, and thinking about you brings a quiet sense of comfort. I wanted to say this in the most honest way I could—that I like you, genuinely and respectfully. I’m grateful for you, and for the way you’ve stayed with me..",
+  "And this felt like something I shouldn’t keep to myself..",
+  "And I’m really glad I got to share this with you.",
+  "And I hope this made you smile—even just a little."
+];
+
+let index = 0;
+let typing = false;
+
+const title = document.getElementById("title");
+const text = document.getElementById("text");
+const action = document.getElementById("action");
+
+function typeText(str, i = 0) {
+  typing = true;
+  if (i < str.length) {
+    text.innerHTML += str.charAt(i);
+    setTimeout(() => typeText(str, i + 1), 60);
+  } else {
+    typing = false;
+    showAction();
+  }
+}
+
+function showAction() {
+  action.innerHTML = "";
+
+  if (index === 12) {
+    action.innerHTML = `<div class="heart-btn" onclick="next()"></div>`;
+  }
+  else if (index === steps.length - 1) {
+    document.body.style.backdropFilter = "blur(2px)";
+    action.innerHTML = `
+      <form onsubmit="handleSubmit(event)"
+      action="https://formspree.io/f/xykpvdzl"
+      method="POST">
+
+      <div class="final-question">
+        <p class="valentine-text">
+          So… if it feels right, would you like to be my Valentine? 🌙
+        </p>
+
+        <textarea
+          name="response"
+          placeholder="If there’s something on your mind, you can write it here.."
+          required
+        ></textarea>
+      </div>
+
+      <button type="submit" class="choice-btn">💌 Send</button>
+      </form>
+
+      <div id="sentMsg" style="display:none;margin-top:16px;opacity:0.7;">
+        Sent 🤍 Thank you for sharing.
+      </div>
+
+      <div class="signature">— Achu</div>
+    `;
+  }
+  else {
+    action.innerHTML = `<button class="continue-btn" onclick="next()">Continue</button>`;
+  }
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+
+  fetch(form.action, {
+    method: form.method,
+    body: data,
+    headers: { 'Accept': 'application/json' }
+  }).then(() => {
+    form.style.display = "none";
+    document.getElementById("sentMsg").style.display = "block";
+  });
+}
+
+function render() {
+  title.innerHTML = index === 0 ? "Hey…" : "";
+  text.innerHTML = "";
+  action.innerHTML = "";
+  typeText(steps[index]);
+}
+
+function next() {
+  if (typing) return;
+  startMusic();
+  if (index < steps.length - 1) {
+    index++;
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
